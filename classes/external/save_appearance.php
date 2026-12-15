@@ -188,7 +188,8 @@ class save_appearance extends external_api {
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'cmid'                 => new external_value(PARAM_INT, 'Course module id'),
-            'name'                 => new external_value(PARAM_RAW, 'Activity name'),
+            'name'                 => new external_value(PARAM_RAW, 'Activity name, as plain text'),
+            'namehtml'             => new external_value(PARAM_RAW, 'Activity name, as HTML'),
             'iconurl'              => new external_value(PARAM_RAW, 'Default per-module-type icon URL'),
             'modtypelabel'         => new external_value(PARAM_RAW, 'Localised module type name'),
             'url'                  => new external_value(

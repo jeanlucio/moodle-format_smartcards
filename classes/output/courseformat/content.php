@@ -30,6 +30,7 @@ use format_smartcards\local\cm_description_resolver;
 use format_smartcards\local\section_card_builder;
 use format_smartcards\local\section_progress;
 use format_smartcards\local\section_progress_resolver;
+use format_smartcards\local\text;
 use renderer_base;
 use section_info;
 use stdClass;
@@ -271,7 +272,7 @@ class content extends content_base {
             $sectionsdata[] = [
                 'id'               => $sectioninfo->id,
                 'num'              => $sectioninfo->section,
-                'name'             => $format->get_section_name($sectioninfo),
+                'name'             => text::plain($format->get_section_name($sectioninfo)),
                 'issection0'       => ($sectioninfo->section === 0),
                 // Renders via the always-plain top block, outside any navstyle: true
                 // only for section 0 when it has not opted into the style (the default,

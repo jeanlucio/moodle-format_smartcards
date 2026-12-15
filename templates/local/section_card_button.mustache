@@ -27,6 +27,7 @@
     {
         "id": 12,
         "name": "Topic 1",
+        "namehtml": "Topic 1",
         "islocked": false,
         "hasbadge": false,
         "badgelabel": "",
@@ -56,7 +57,7 @@
     class="sc-card sc-section-card{{#islocked}} sc-card-dimmed{{/islocked}}"
     data-region="smartcards-section-card"
     data-sectionid="{{id}}"
-    data-name="{{name}}"
+    data-name="{{namehtml}}"
     data-islocked="{{#islocked}}1{{/islocked}}{{^islocked}}0{{/islocked}}"
     aria-label="{{name}}{{#hasbadge}} — {{badgelabel}}{{/hasbadge}}"
 >

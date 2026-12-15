@@ -160,9 +160,13 @@ class card_builder {
 
         $statuslabelparts = array_filter([$badgelabel, $completionbadgelabel]);
 
+        $name = format_string($cm->name, true, ['context' => $cm->context]);
+
         return [
             'cmid'                 => $cm->id,
-            'name'                 => format_string($cm->name, true, ['context' => $cm->context]),
+            'name'                 => text::plain($name),
+            // Read by script as the title of a modal, which is HTML.
+            'namehtml'             => $name,
             'iconurl'              => $output->image_url('icon', $cm->modname)->out(false),
             'modtypelabel'         => get_string('modulename', $cm->modname),
             'url'                  => $hasurl ? $cm->url->out(false) : '',

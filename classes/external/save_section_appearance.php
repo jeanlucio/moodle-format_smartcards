@@ -212,7 +212,8 @@ class save_section_appearance extends external_api {
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'id'                    => new external_value(PARAM_INT, 'Section id'),
-            'name'                  => new external_value(PARAM_RAW, 'Section name'),
+            'name'                  => new external_value(PARAM_RAW, 'Section name, as plain text'),
+            'namehtml'              => new external_value(PARAM_RAW, 'Section name, as HTML'),
             'islocked'              => new external_value(PARAM_BOOL, 'Whether the locked badge applies'),
             'hasbadge'              => new external_value(PARAM_BOOL, 'Whether any badge applies'),
             'badgelabel'            => new external_value(PARAM_RAW, 'Localised badge label, or empty'),

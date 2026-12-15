@@ -115,11 +115,19 @@ const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/gif'];
 const IMAGE_MAX_BYTES = 1048576;
 
 /**
+ * Returns the text an HTML fragment shows. The parsed document is inert: it runs no script and loads nothing.
+ *
+ * @param {string} html HTML fragment.
+ * @returns {string} Plain text, for a double-mustache tag to escape.
+ */
+const htmlToText = (html) => new DOMParser().parseFromString(html, 'text/html').body.textContent;
+
+/**
  * Builds the template context for the editor form from the get_appearance response.
  *
  * @param {number} id Course module or section id being edited — only used for the
  *                     form's inert data-cmid attribute, never read back by this module.
- * @param {string} name Activity or section name.
+ * @param {string} name Activity or section name, as plain text.
  * @param {object} bootstrap The format_smartcards_get_appearance/_get_section_appearance response.
  * @returns {object} Context for the appearance_editor template.
  */
@@ -601,7 +609,7 @@ const updatePreview = (form, defaultIconUrl, existingImageUrl) => {
  * Opens the appearance editor modal for one activity or section and saves the result.
  *
  * @param {string} id Course module or section id, from the trigger's dataset.
- * @param {string} name Activity or section name, from the trigger's dataset.
+ * @param {string} name Activity or section name, as HTML, from the trigger's dataset.
  * @param {boolean} isSection Whether id is a sectionid (section card) rather than a cmid
  *                             (activity card) — picks which pair of web services to call.
  * @returns {Promise<void>}
@@ -623,7 +631,7 @@ const openEditor = async(id, name, isSection) => {
         ]);
     const {html, js} = await Templates.renderForPromise(
         'format_smartcards/local/appearance_editor',
-        buildEditorContext(Number(id), name, bootstrap)
+        buildEditorContext(Number(id), htmlToText(name), bootstrap)
     );
 
     const modal = await ModalSaveCancel.create({

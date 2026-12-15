@@ -1290,4 +1290,66 @@ final class content_test extends \advanced_testcase {
         // gone, only the trail's cm_trail one remains.
         $this->assertStringNotContainsString('class="sc-grid"', $html);
     }
+
+    /**
+     * Activity and section names show escaped once in every navigation style, under both values of the site
+     * setting that decides what format_string() does with markup. The data-name attribute is the exception:
+     * script hands it to a modal title, which is HTML, so it must read back as escaped HTML.
+     *
+     * @dataProvider name_escaping_provider
+     * @param string $navstyle The navigation style.
+     * @param int $striptags Value of formatstringstriptags.
+     */
+    public function test_names_are_escaped_once(string $navstyle, int $striptags): void {
+        global $PAGE;
+
+        $this->resetAfterTest();
+        set_config('formatstringstriptags', $striptags);
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course([
+            'format' => 'smartcards', 'numsections' => 1, 'navstyle' => $navstyle, 'enablecompletion' => 1,
+        ]);
+        course_update_section($course, get_fast_modinfo($course)->get_section_info(1), ['name' => 'Unit & 1 &lt;b&gt;']);
+        // One plain link and one card that opens the status sheet, which is the one carrying data-name.
+        $generator->create_module('page', ['course' => $course->id, 'section' => 1, 'name' => 'Link & 1 &lt;b&gt;']);
+        $generator->create_module('page', [
+            'course' => $course->id, 'section' => 1, 'name' => 'Sheet & 1 &lt;b&gt;', 'completion' => COMPLETION_TRACKING_MANUAL,
+        ]);
+        $this->setUser($generator->create_and_enrol($course, 'student'));
+
+        $PAGE->set_url('/course/view.php', ['id' => $course->id]);
+        $PAGE->set_course($course);
+        $format = course_get_format($course);
+        $outputclass = $format->get_output_classname('content');
+        $html = $PAGE->get_renderer('format_smartcards')->render(new $outputclass($format));
+
+        preg_match_all('/data-name="([^"]*)"/', $html, $matches);
+        $this->assertNotEmpty($matches[1]);
+        foreach ($matches[1] as $value) {
+            $title = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $this->assertStringContainsString(' &amp; 1 &lt;b&gt;', $title);
+        }
+
+        $visible = preg_replace('/data-name="[^"]*"/', '', $html);
+        foreach (['Unit', 'Link', 'Sheet'] as $name) {
+            $this->assertStringContainsString($name . ' &amp; 1 &lt;b&gt;', $visible);
+        }
+        $this->assertStringNotContainsString('&amp;amp;', $visible);
+        $this->assertStringNotContainsString('&amp;lt;', $visible);
+    }
+
+    /**
+     * Every navigation style with both values of formatstringstriptags.
+     *
+     * @return array[] The navigation style and the setting value.
+     */
+    public static function name_escaping_provider(): array {
+        $cases = [];
+        foreach (['', 'accordion', 'tabs', 'sticky', 'sectioncards', 'trail'] as $navstyle) {
+            foreach ([1, 0] as $striptags) {
+                $cases[($navstyle ?: 'default') . ", strip tags {$striptags}"] = [$navstyle, $striptags];
+            }
+        }
+        return $cases;
+    }
 }

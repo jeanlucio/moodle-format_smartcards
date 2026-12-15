@@ -49,7 +49,7 @@ final class section_card_builder {
      * Builds the section_card_button template context for one course section.
      *
      * @param section_info $sectioninfo Section to render.
-     * @param string $name Resolved section name (course_format::get_section_name()).
+     * @param string $name Resolved section name, as HTML (course_format::get_section_name()).
      * @param renderer_base $output Renderer used to resolve icon URLs.
      * @param appearance|null $item The section's own custom appearance, or null.
      * @param appearance[] $activityappearances Appearance of the section's
@@ -115,7 +115,9 @@ final class section_card_builder {
 
         return [
             'id'                    => $sectioninfo->id,
-            'name'                  => $name,
+            'name'                  => text::plain($name),
+            // Read by script as the title of a modal, which is HTML.
+            'namehtml'              => $name,
             'islocked'              => $islocked,
             'hasbadge'              => $islocked,
             'badgelabel'            => $badgelabel,
