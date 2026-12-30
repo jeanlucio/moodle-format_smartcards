@@ -1,4 +1,4 @@
-# 🔐 Segurança e Conformidade
+# 🔐 Segurança e Privacidade
 
 * Controle de acesso baseado em capability (`format/smartcards:manageappearance`), exigida pelos
   dois web services de aparência (atividade e seção)

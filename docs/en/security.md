@@ -1,4 +1,4 @@
-# 🔐 Security & Compliance
+# 🔐 Security & Privacy
 
 * Capability-based access control (`format/smartcards:manageappearance`), required by both the
   activity and section appearance web services
